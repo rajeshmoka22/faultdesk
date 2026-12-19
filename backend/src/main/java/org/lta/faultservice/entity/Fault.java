@@ -55,7 +55,7 @@ public class Fault {
 
     protected Fault() {}
 
-    public Fault(Asset asset, User reporter, String description, Severity severity) {
+    public Fault(Asset asset, User reporter, Severity severity, String description) {
         this.asset = asset;
         this.reporter = reporter;
         this.description = description;
