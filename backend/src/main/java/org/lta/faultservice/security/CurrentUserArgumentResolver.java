@@ -1,0 +1,33 @@
+package org.lta.faultservice.security;
+
+import jakarta.servlet.http.HttpServletRequest;
+import org.lta.faultservice.entity.User;
+import org.springframework.core.MethodParameter;
+import org.springframework.web.bind.support.WebDataBinderFactory;
+import org.springframework.web.context.request.NativeWebRequest;
+import org.springframework.web.method.support.HandlerMethodArgumentResolver;
+import org.springframework.web.method.support.ModelAndViewContainer;
+
+public class CurrentUserArgumentResolver implements HandlerMethodArgumentResolver {
+    @Override
+    public boolean supportsParameter(MethodParameter parameter) {
+        return parameter.hasParameterAnnotation(CurrentUser.class) && User.class.isAssignableFrom(parameter.getParameterType());
+    }
+
+    @Override
+    public Object resolveArgument(
+            MethodParameter parameter,
+            ModelAndViewContainer mavContainer,
+            NativeWebRequest webRequest,
+            WebDataBinderFactory binderFactory) throws Exception {
+        HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
+        if(request == null) {
+            throw new IllegalStateException("no http request available");
+        }
+        User user = (User) request.getAttribute(UserContextFilter.CURRENT_USER_ATTR);
+        if(user == null) {
+            throw new IllegalStateException("Current user not resolved for this endpoint");
+        }
+        return user;
+    }
+}
