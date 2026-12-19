@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Backend (Maven / Java)
+backend/target/
+*.jar
+
+# Frontend (Vite / Node)
+frontend/node_modules/
+frontend/dist/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
