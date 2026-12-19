@@ -2,12 +2,14 @@ package org.lta.faultservice.config;
 
 import org.lta.faultservice.security.CurrentUserArgumentResolver;
 import org.lta.faultservice.security.UserContextFilter;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
+@Configuration
 public class Webconfig implements WebMvcConfigurer {
     private final CurrentUserArgumentResolver currentUserArgumentResolver;
     public Webconfig(CurrentUserArgumentResolver currentUserArgumentResolver) {
