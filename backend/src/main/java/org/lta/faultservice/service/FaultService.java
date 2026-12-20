@@ -105,7 +105,7 @@ public class FaultService {
         FaultStatus prevStatus = fault.getStatus();
         fault.assignTo(toBeAssignedUser);
         Fault savedFault = faultRepository.saveAndFlush(fault);
-        faultHistoryRepository.save(new FaultHistory(savedFault, prevStatus, savedFault.getStatus(), currentUser, "Assigned to" + toBeAssignedUser.getName()));
+        faultHistoryRepository.save(new FaultHistory(savedFault, prevStatus, savedFault.getStatus(), currentUser, "Assigned to " + toBeAssignedUser.getName()));
         return FaultResponse.from(savedFault);
     }
 

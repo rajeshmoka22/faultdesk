@@ -29,7 +29,7 @@ public class FaultController {
             @RequestParam(required = false) FaultStatus status,
             @RequestParam(required = false) Severity severity,
             @RequestParam(required = false) UUID stationId,
-            @PageableDefault(size = 20, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
+            @PageableDefault(size = 10, sort = {"createdAt", "id"}, direction = Sort.Direction.DESC) Pageable pageable
     ) {
         return FaultPageResponse.from(faultService.listFaults(currentUser, status, severity, stationId, pageable));
     }
