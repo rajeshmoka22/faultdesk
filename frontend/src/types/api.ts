@@ -21,6 +21,7 @@ export interface Asset {
   assetType: string;
   description: string;
   stationId: string;
+  stationName: string;
 }
 
 export interface FaultSummary {

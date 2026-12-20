@@ -66,9 +66,6 @@ export function FaultFilters({
         <Button icon={<ReloadOutlined />} onClick={onRefresh} loading={isFetching}>
           Refresh
         </Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => {}}>
-          Report Fault
-        </Button>
       </Space>
     </Space>
   );

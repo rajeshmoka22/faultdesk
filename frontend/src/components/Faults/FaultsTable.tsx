@@ -11,7 +11,7 @@ interface FaultTableProps {
 }
 
 export function FaultTable({ onSelectFault }: FaultTableProps) {
-    const [filters, setFilters] = useState<FaultFilterValues>({ page: 0, size: 20 });
+    const [filters, setFilters] = useState<FaultFilterValues>({ page: 0, size: 10 });
     const { data, isLoading, isFetching, error, refetch } = useFaultsQuery(filters);
 
     const handleFilterChange = (patch: Partial<FaultFilterValues>) =>

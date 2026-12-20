@@ -22,3 +22,10 @@ export const ALLOWED_TRANSITIONS: Record<FaultStatus, FaultStatus[]> = {
   RESOLVED: ["CLOSED", "IN_PROGRESS"],
   CLOSED: [],
 };
+
+export const SEVERITY_OPTIONS: { value: Severity; label: string }[] = [
+  { value: "LOW", label: "LOW" },
+  { value: "MEDIUM", label: "MEDIUM" },
+  { value: "HIGH", label: "HIGH" },
+  { value: "CRITICAL", label: "CRITICAL" },
+];
