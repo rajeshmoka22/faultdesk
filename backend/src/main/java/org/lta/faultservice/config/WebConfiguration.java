@@ -10,9 +10,9 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.util.List;
 
 @Configuration
-public class Webconfig implements WebMvcConfigurer {
+public class WebConfiguration implements WebMvcConfigurer {
     private final CurrentUserArgumentResolver currentUserArgumentResolver;
-    public Webconfig(CurrentUserArgumentResolver currentUserArgumentResolver) {
+    public WebConfiguration(CurrentUserArgumentResolver currentUserArgumentResolver) {
         this.currentUserArgumentResolver = currentUserArgumentResolver;
     }
 
@@ -23,7 +23,7 @@ public class Webconfig implements WebMvcConfigurer {
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
-        registry.addMapping("api/**")
+        registry.addMapping("/api/**")
                 .allowedOrigins("http://localhost:5173")
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("Content-Type", UserContextFilter.USER_HEADER);

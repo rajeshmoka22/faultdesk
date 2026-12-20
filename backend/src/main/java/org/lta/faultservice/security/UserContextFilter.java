@@ -45,6 +45,7 @@ public class UserContextFilter extends OncePerRequestFilter {
         String userId = request.getHeader(USER_HEADER);
         if(userId == null || userId.isBlank()){
             writeUnauthorized(request, response, "Missing header :"+ USER_HEADER);
+            return;
         }
 
         User user = userRepository.findById(userId.trim()).orElse(null);
