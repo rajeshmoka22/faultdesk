@@ -74,9 +74,6 @@ public class FaultService {
     @Transactional(readOnly = true)
     public FaultDetailResponse getFaultDetails(User currentUser, Long faultId) {
         Fault fault = loadFaultOrThrow(faultId);
-        if(fault == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        }
         if(currentUser.getRole() == Role.REPORTER && !fault.getReporter().getId().equals(currentUser.getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Reporters can only see the faults they reported");
         }
