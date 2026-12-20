@@ -8,18 +8,20 @@ import org.lta.faultservice.entity.User;
 import org.lta.faultservice.enums.FaultStatus;
 import org.lta.faultservice.enums.Role;
 import org.lta.faultservice.enums.Severity;
+import org.lta.faultservice.exception.AssetNotFoundException;
+import org.lta.faultservice.exception.ForbiddenOperationException;
+import org.lta.faultservice.exception.FaultNotFoundException;
+import org.lta.faultservice.exception.InvalidFaultOperationException;
+import org.lta.faultservice.exception.StaleFaultException;
+import org.lta.faultservice.exception.UserNotFoundException;
 import org.lta.faultservice.repository.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -28,14 +30,6 @@ public class FaultService {
     private final FaultHistoryRepository faultHistoryRepository;
     private final AssetRepository assetRepository;
     private final UserRepository userRepository;
-
-    private final Map<FaultStatus, Set<FaultStatus>> ALLOWED_TRANSITIONS = Map.of(
-            FaultStatus.OPEN,        Set.of(FaultStatus.ASSIGNED, FaultStatus.CLOSED),
-            FaultStatus.ASSIGNED,    Set.of(FaultStatus.IN_PROGRESS),
-            FaultStatus.IN_PROGRESS, Set.of(FaultStatus.RESOLVED),
-            FaultStatus.RESOLVED,    Set.of(FaultStatus.CLOSED, FaultStatus.IN_PROGRESS),
-            FaultStatus.CLOSED,      Set.of()
-    );
 
     public FaultService(FaultRepository faultRepository, FaultHistoryRepository faultHistoryRepository, AssetRepository assetRepository, UserRepository userRepository) {
         this.faultRepository = faultRepository;
@@ -47,7 +41,7 @@ public class FaultService {
     @Transactional
     public FaultResponse createFault(User currentUser, CreateFaultRequest request) {
         requireReporter(currentUser, "Only reporters can report faults");
-        Asset asset = assetRepository.findById(request.assetId().trim()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset Not Found"));
+        Asset asset = assetRepository.findById(request.assetId().trim()).orElseThrow(AssetNotFoundException::new);
         Fault fault = new Fault(asset, currentUser, request.severity(), request.description());
         Fault savedFault = faultRepository.save(fault);
         faultHistoryRepository.save(new FaultHistory(savedFault, null, FaultStatus.OPEN, currentUser, ""));
@@ -75,7 +69,7 @@ public class FaultService {
     public FaultDetailResponse getFaultDetails(User currentUser, Long faultId) {
         Fault fault = loadFaultOrThrow(faultId);
         if(currentUser.getRole() == Role.REPORTER && !fault.getReporter().getId().equals(currentUser.getId())) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Reporters can only see the faults they reported");
+            throw new ForbiddenOperationException("Reporters can only see the faults they reported");
         }
 
         List<FaultHistoryResponse> faultHistory = faultHistoryRepository
@@ -92,12 +86,12 @@ public class FaultService {
         Fault fault = loadFaultOrThrow(faultId);
         verifyVersion(fault, request.version());
         if(fault.getStatus() == FaultStatus.CLOSED || fault.getStatus() == FaultStatus.RESOLVED) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot assign a closed or resolved fault");
+            throw new InvalidFaultOperationException("Cannot assign a closed or resolved fault");
         }
 
         User toBeAssignedUser = userRepository
                 .findById(request.assigneeId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+            .orElseThrow(UserNotFoundException::new);
         requireEngineer(toBeAssignedUser, "Only engineers can be assigned fault tickets");
         FaultStatus prevStatus = fault.getStatus();
         fault.assignTo(toBeAssignedUser);
@@ -112,14 +106,8 @@ public class FaultService {
         Fault fault = loadFaultOrThrow(faultId);
         verifyVersion(fault, request.version());
         FaultStatus prevStatus = fault.getStatus();
-        if(!ALLOWED_TRANSITIONS.getOrDefault(prevStatus, Set.of()).contains(request.status())){
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid state");
-        }
-
         String note = request.note() != null ? request.note().trim() : null;
-        if(prevStatus == FaultStatus.OPEN && request.status() == FaultStatus.CLOSED && (note == null || note.isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "closing open request needs a note");
-        }
+        FaultLifecycle.validateTransition(prevStatus, request.status(), note);
         fault.updateStatus(request.status());
         Fault savedFault = faultRepository.saveAndFlush(fault);
         faultHistoryRepository.save(new FaultHistory(savedFault, prevStatus, savedFault.getStatus(), currentUser, note));
@@ -127,24 +115,24 @@ public class FaultService {
     }
 
     private Fault loadFaultOrThrow(Long faultId){
-        return faultRepository.findById(faultId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fault Not Found"));
+        return faultRepository.findById(faultId).orElseThrow(FaultNotFoundException::new);
     }
 
     private void requireEngineer(User currentUser, String message) {
         if(currentUser.getRole() != Role.ENGINEER) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
+            throw new ForbiddenOperationException(message);
         }
     }
 
     private void requireReporter(User currentUser, String message) {
         if(currentUser.getRole() != Role.REPORTER) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
+            throw new ForbiddenOperationException(message);
         }
     }
 
     private void verifyVersion(Fault fault, int expectedVersion){
         if(fault.getVersion() != expectedVersion) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Stale data. Please refresh and try again");
+            throw new StaleFaultException();
         }
     }
 }
