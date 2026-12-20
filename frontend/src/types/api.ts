@@ -47,10 +47,6 @@ export interface FaultHistoryItem {
   createdAt: string;
 }
 
-export interface FaultDetail extends FaultSummary {
-  history: FaultHistoryItem[];
-}
-
 export interface Pagination {
   page: number;
   size: number;
@@ -60,6 +56,11 @@ export interface Pagination {
 export interface FaultsResponse {
   faults: FaultSummary[];
   pagination: Pagination;
+}
+
+export interface FaultDetailResponse {
+  fault: FaultSummary;
+  history: FaultHistoryItem[];
 }
 
 export interface ProblemDetail {

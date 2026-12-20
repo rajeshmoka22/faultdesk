@@ -1,4 +1,4 @@
-import type { Asset, FaultDetail, FaultFilters, FaultsResponse, FaultSummary, Severity, Station, User } from "../../types/api";
+import type { Asset, FaultDetailResponse, FaultFilters, FaultsResponse, FaultSummary, Severity, Station, User } from "../../types/api";
 import type { AssignFaultRequest, CreateFaultRequest, UpdateFaultRequest } from "../../types/request";
 import { apiFetch } from "../client";
 
@@ -22,7 +22,7 @@ export const fetchFaults = (filters: FaultFilters) => {
     return apiFetch<FaultsResponse>(`/api/v1/faults?${queryParams.toString()}`);
 }
 
-export const fetchFaultDetail = (id: number) => apiFetch<FaultDetail>(`/api/v1/faults/${id}`);
+export const fetchFaultDetail = (id: number) => apiFetch<FaultDetailResponse>(`/api/v1/faults/${id}`);
 
 export const createFault = (request: CreateFaultRequest) =>
     apiFetch<FaultSummary>('/api/v1/faults', {
