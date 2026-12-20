@@ -16,7 +16,7 @@ export const SEVERITY_COLORS: Record<Severity, string> = {
 };
 
 export const ALLOWED_TRANSITIONS: Record<FaultStatus, FaultStatus[]> = {
-  OPEN: ["ASSIGNED", "IN_PROGRESS"],
+  OPEN: ["ASSIGNED", "CLOSED"],
   ASSIGNED: ["IN_PROGRESS", "RESOLVED"],
   IN_PROGRESS: ["RESOLVED"],
   RESOLVED: ["CLOSED", "IN_PROGRESS"],
@@ -29,3 +29,6 @@ export const SEVERITY_OPTIONS: { value: Severity; label: string }[] = [
   { value: "HIGH", label: "HIGH" },
   { value: "CRITICAL", label: "CRITICAL" },
 ];
+
+export const STATUSES = ['OPEN', 'ASSIGNED', 'IN_PROGRESS', 'RESOLVED', 'CLOSED'] as const;
+export const SEVERITIES = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] as const;

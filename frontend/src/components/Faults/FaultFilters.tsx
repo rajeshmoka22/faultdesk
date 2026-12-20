@@ -1,5 +1,5 @@
 import { Button, Select, Space } from 'antd';
-import { PlusOutlined, ReloadOutlined } from '@ant-design/icons';
+import { ReloadOutlined } from '@ant-design/icons';
 import type { FaultFilters as FaultFilterValues } from '../../types/api';
 import { useStationsQuery } from '../../api/query/useFaults';
 

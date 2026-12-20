@@ -69,6 +69,11 @@ export const FaultActions = ({ fault, onConflict }: FaultActionsProps) => {
     const handleStatusUpdate = () => {
         if (!nextStatus) return;
 
+        if (fault.status === "OPEN" && nextStatus === "CLOSED" && !note.trim()) {
+            message.error("A note is required when closing an open fault");
+            return;
+        }
+
         statusMutation.mutate(
             {
                 id: fault.faultId,
@@ -92,6 +97,8 @@ export const FaultActions = ({ fault, onConflict }: FaultActionsProps) => {
     }
 
     const allowedNext = ALLOWED_TRANSITIONS[fault.status];
+    const isDirectClose =
+        fault.status === "OPEN" && nextStatus === "CLOSED";
 
     return (
         <Collapse defaultActiveKey={["1"]}>
@@ -99,14 +106,19 @@ export const FaultActions = ({ fault, onConflict }: FaultActionsProps) => {
                 <Space direction="vertical" style={{ width: "100%" }} size="middle">
                     <Space direction="vertical" className="w-full">
                         <label htmlFor="fault-action-note" className="font-medium text-gray-600">
-                            Note (optional)
+                            Note {isDirectClose ? <span className="text-red-500">*</span> : "(optional)"}
                         </label>
                         <Input.TextArea
                             id="fault-action-note"
                             rows={2}
-                            placeholder="Optional note for history log..."
+                            placeholder={isDirectClose
+                                ? "A note is required when closing an open fault..."
+                                : "Optional note for history log..."
+                            }
                             value={note}
                             onChange={(event) => setNote(event.target.value)}
+                            status={isDirectClose && !note.trim() ? "error" : ""}
+                            aria-required={isDirectClose}
                         />
                     </Space>
 
@@ -146,7 +158,7 @@ export const FaultActions = ({ fault, onConflict }: FaultActionsProps) => {
                                 type="primary"
                                 onClick={handleStatusUpdate}
                                 loading={statusMutation.isPending}
-                                disabled={!nextStatus}
+                                disabled={!nextStatus || (isDirectClose && !note.trim())}
                             >
                                 Update Status
                             </Button>

@@ -49,7 +49,6 @@ export const FaultDetailDrawer = ({ faultId, onClose }: FaultDetailDrawerProps) 
         <Alert
           type="warning"
           showIcon
-          message="Version Conflict (409)"
           description={conflictMsg}
           style={{ marginBottom: 16 }}
           action={

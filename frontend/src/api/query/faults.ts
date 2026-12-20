@@ -1,4 +1,4 @@
-import type { Asset, FaultDetailResponse, FaultFilters, FaultsResponse, FaultSummary, Severity, Station, User } from "../../types/api";
+import type { Asset, FaultDetailResponse, FaultFilters, FaultsResponse, FaultSummary, Station, User } from "../../types/api";
 import type { AssignFaultRequest, CreateFaultRequest, UpdateFaultRequest } from "../../types/request";
 import { apiFetch } from "../client";
 
