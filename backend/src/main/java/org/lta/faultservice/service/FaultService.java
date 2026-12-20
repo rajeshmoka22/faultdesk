@@ -47,7 +47,7 @@ public class FaultService {
     @Transactional
     public FaultResponse createFault(User currentUser, CreateFaultRequest request) {
         requireReporter(currentUser, "Only reporters can report faults");
-        Asset asset = assetRepository.findById(request.assetId().trim()).orElseThrow(() -> new RuntimeException("Asset Not Found"));
+        Asset asset = assetRepository.findById(request.assetId().trim()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset Not Found"));
         Fault fault = new Fault(asset, currentUser, request.severity(), request.description());
         Fault savedFault = faultRepository.save(fault);
         faultHistoryRepository.save(new FaultHistory(savedFault, null, FaultStatus.OPEN, currentUser, ""));
@@ -91,11 +91,7 @@ public class FaultService {
 
     @Transactional
     public FaultResponse assignFault(User currentUser, Long faultId, AssignFaultRequest request) {
-        // check role
-        // verify version
-        // verify if the request is open or in progress
-
-        requireEngineer(currentUser, "Reporter cannot assign issues themselves");
+        requireEngineer(currentUser, "Reporter cannot assign issues");
         Fault fault = loadFaultOrThrow(faultId);
         verifyVersion(fault, request.version());
         if(fault.getStatus() == FaultStatus.CLOSED || fault.getStatus() == FaultStatus.RESOLVED) {
@@ -122,6 +118,7 @@ public class FaultService {
         if(!ALLOWED_TRANSITIONS.getOrDefault(prevStatus, Set.of()).contains(request.status())){
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Invalid state");
         }
+
         String note = request.note() != null ? request.note().trim() : null;
         if(prevStatus == FaultStatus.OPEN && request.status() == FaultStatus.CLOSED && (note == null || note.isBlank())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "closing open request needs a note");
@@ -137,7 +134,7 @@ public class FaultService {
     }
 
     private void requireEngineer(User currentUser, String message) {
-        if(currentUser.getRole() != Role.REPORTER) {
+        if(currentUser.getRole() != Role.ENGINEER) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, message);
         }
     }
