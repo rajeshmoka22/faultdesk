@@ -17,7 +17,7 @@ export const SEVERITY_COLORS: Record<Severity, string> = {
 
 export const ALLOWED_TRANSITIONS: Record<FaultStatus, FaultStatus[]> = {
   OPEN: ["ASSIGNED", "CLOSED"],
-  ASSIGNED: ["IN_PROGRESS", "RESOLVED"],
+  ASSIGNED: ["IN_PROGRESS"],
   IN_PROGRESS: ["RESOLVED"],
   RESOLVED: ["CLOSED", "IN_PROGRESS"],
   CLOSED: [],
