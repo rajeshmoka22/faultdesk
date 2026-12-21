@@ -105,6 +105,11 @@ public class FaultService {
         requireEngineer(currentUser, "Reporter cannot update issues themselves");
         Fault fault = loadFaultOrThrow(faultId);
         verifyVersion(fault, request.version());
+        if (request.status() == FaultStatus.ASSIGNED && fault.getAssignee() == null) {
+            throw new InvalidFaultOperationException(
+                    "Cannot move fault to ASSIGNED without an assignee."
+            );
+        }
         FaultStatus prevStatus = fault.getStatus();
         String note = request.note() != null ? request.note().trim() : null;
         FaultLifecycle.validateTransition(prevStatus, request.status(), note);

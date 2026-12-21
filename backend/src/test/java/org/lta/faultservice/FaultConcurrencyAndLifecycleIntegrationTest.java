@@ -86,13 +86,13 @@ class FaultConcurrencyAndLifecycleIntegrationTest {
     }
 
     @Test
-    void statusChangePersistsFaultAndExactlyOneHistoryEntry() throws Exception {
+    void assigningFaultPersistsFaultAndExactlyOneHistoryEntry() throws Exception {
         Fault fault = createFault(REPORTER_A);
 
-        mockMvc.perform(patch(FAULTS_URL + "/{id}/status", fault.getId())
+        mockMvc.perform(patch(FAULTS_URL + "/{id}/assign", fault.getId())
                         .header("X-User-Id", ENGINEER_A)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(statusRequest("ASSIGNED", "Taking ownership", 0)))
+                        .content(assignRequest(ENGINEER_A, 0)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ASSIGNED"))
                 .andExpect(jsonPath("$.version").value(1));
@@ -106,7 +106,7 @@ class FaultConcurrencyAndLifecycleIntegrationTest {
         assertEquals(FaultStatus.OPEN, history.getFirst().getFromStatus());
         assertEquals(FaultStatus.ASSIGNED, history.getFirst().getToStatus());
         assertEquals(ENGINEER_A, history.getFirst().getChangedBy().getId());
-        assertEquals("Taking ownership", history.getFirst().getNote());
+        assertEquals("Assigned to Engineer A", history.getFirst().getNote());
     }
 
     @Test
@@ -137,10 +137,10 @@ class FaultConcurrencyAndLifecycleIntegrationTest {
     void staleConcurrentEditReturnsConflictWithoutOverwritingFirstEngineer() throws Exception {
         Fault fault = createFault(REPORTER_A);
 
-        mockMvc.perform(patch(FAULTS_URL + "/{id}/status", fault.getId())
+        mockMvc.perform(patch(FAULTS_URL + "/{id}/assign", fault.getId())
                         .header("X-User-Id", ENGINEER_A)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(statusRequest("ASSIGNED", "Engineer A update", 0)))
+                .content(assignRequest(ENGINEER_A, 0)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.version").value(1));
 
@@ -159,7 +159,7 @@ class FaultConcurrencyAndLifecycleIntegrationTest {
         assertEquals(1, persisted.getVersion());
         assertEquals(1, history.size());
         assertEquals(ENGINEER_A, history.getFirst().getChangedBy().getId());
-        assertEquals("Engineer A update", history.getFirst().getNote());
+        assertEquals("Assigned to Engineer A", history.getFirst().getNote());
         assertTrue(history.stream().noneMatch(entry -> ENGINEER_B.equals(entry.getChangedBy().getId())));
     }
 
@@ -218,5 +218,9 @@ class FaultConcurrencyAndLifecycleIntegrationTest {
 
     private String statusRequest(String status, String note, int version) {
         return "{\"status\":\"" + status + "\",\"note\":\"" + note + "\",\"version\":" + version + "}";
+    }
+
+    private String assignRequest(String assigneeId, int version) {
+        return "{\"assigneeId\":\"" + assigneeId + "\",\"version\":" + version + "}";
     }
 }
